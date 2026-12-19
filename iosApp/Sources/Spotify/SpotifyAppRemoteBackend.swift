@@ -28,11 +28,19 @@ final class SpotifyAppRemoteBackend: NSObject, ObservableObject, SpotifyPlayback
     @Published private(set) var artwork: UIImage?
     @Published private(set) var logs: [String] = []
     @Published private(set) var hasAccessToken: Bool = false
+    @Published private(set) var runtimeBundleID: String = Bundle.main.bundleIdentifier ?? "unknown"
+    @Published private(set) var redirectURIString: String = ""
+    @Published private(set) var maskedClientID: String = ""
+    @Published private(set) var spotifyAppDetected: Bool = false
 
     private let clientID: String
     private let redirectURL: URL
     private var lastArtworkURI: String = ""
     private var appRemote: SPTAppRemote?
+    private var awaitingAuthCallback: Bool = false
+    private var pendingConnectAfterCallback: Bool = false
+    private var lastHandledURL: String = ""
+    private var lastHandledURLTime: Date = .distantPast
 
     override init() {
         let info = Bundle.main.infoDictionary ?? [:]
@@ -43,6 +51,15 @@ final class SpotifyAppRemoteBackend: NSObject, ObservableObject, SpotifyPlayback
         self.clientID = rawClientId
         self.redirectURL = URL(string: rawRedirect) ?? URL(string: "danyfy://spotify-login-callback")!
         super.init()
+
+        self.redirectURIString = self.redirectURL.absoluteString
+        self.maskedClientID = rawClientId.count >= 8
+            ? "\(rawClientId.prefix(4))…\(rawClientId.suffix(4)) (\(rawClientId.count) chars)"
+            : (rawClientId.isEmpty ? "MISSING" : "\(rawClientId.count) chars")
+        self.spotifyAppDetected = UIApplication.shared.canOpenURL(URL(string: "spotify:")!)
+
+        appendLog("Bundle ID: \(runtimeBundleID)")
+        appendLog("Spotify app detected (spotify://): \(spotifyAppDetected ? "YES" : "NO")")
 
         if !clientID.isEmpty && clientID != "YOUR_SPOTIFY_CLIENT_ID_HERE" {
             let config = SPTConfiguration(clientID: clientID, redirectURL: redirectURL)
@@ -67,12 +84,15 @@ final class SpotifyAppRemoteBackend: NSObject, ObservableObject, SpotifyPlayback
             )
             return
         }
+        awaitingAuthCallback = true
         connection = .connecting
         appendLog("Requesting Spotify authorization (playURI: \(playURI.isEmpty ? "<resume/none>" : playURI))")
         appRemote.authorizeAndPlayURI(playURI) { [weak self] spotifyInstalled in
             Task { @MainActor [weak self] in
                 guard let self else { return }
+                self.spotifyAppDetected = spotifyInstalled
                 if !spotifyInstalled {
+                    self.awaitingAuthCallback = false
                     self.connection = .error(
                         message: "Official Spotify app is not installed on this device. Install Spotify from the App Store to use App Remote playback.",
                         requiresSpotifyInstall: true
@@ -85,11 +105,44 @@ final class SpotifyAppRemoteBackend: NSObject, ObservableObject, SpotifyPlayback
         }
     }
 
+    func onAppBecameActive() {
+        spotifyAppDetected = UIApplication.shared.canOpenURL(URL(string: "spotify:")!)
+        if pendingConnectAfterCallback {
+            pendingConnectAfterCallback = false
+            scheduleConnect(delayMs: 350)
+            return
+        }
+        if awaitingAuthCallback {
+            // Give onOpenURL / AppDelegate a brief moment to fire before warning.
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 800_000_000)
+                guard let self, self.awaitingAuthCallback else { return }
+                self.awaitingAuthCallback = false
+                self.connection = .error(
+                    message: "Returned without Spotify callback. Make sure Bundle ID '\(self.runtimeBundleID)' and Redirect URI '\(self.redirectURIString)' are saved in Spotify Developer Dashboard.",
+                    requiresSpotifyInstall: false
+                )
+                self.appendLog("No callback URL received on return! Verify Bundle ID '\(self.runtimeBundleID)' in Spotify Dashboard.")
+            }
+            return
+        }
+        reconnectIfAuthorized()
+    }
+
     func reconnectIfAuthorized() {
         guard let appRemote, hasAccessToken, !appRemote.isConnected else { return }
         connection = .connecting
         appendLog("Reconnecting to Spotify App Remote...")
-        appRemote.connect()
+        scheduleConnect(delayMs: 250)
+    }
+
+    private func scheduleConnect(delayMs: UInt64) {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: delayMs * 1_000_000)
+            guard let self, let appRemote = self.appRemote, !appRemote.isConnected else { return }
+            self.appendLog("Calling appRemote.connect()...")
+            appRemote.connect()
+        }
     }
 
     func disconnect() {
@@ -104,19 +157,33 @@ final class SpotifyAppRemoteBackend: NSObject, ObservableObject, SpotifyPlayback
     }
 
     func handleOpenURL(_ url: URL) {
+        let now = Date()
+        if url.absoluteString == lastHandledURL && now.timeIntervalSince(lastHandledURLTime) < 1.5 {
+            return
+        }
+        lastHandledURL = url.absoluteString
+        lastHandledURLTime = now
+        awaitingAuthCallback = false
+
         guard let appRemote else { return }
-        appendLog("Received redirect callback: \(url.scheme ?? "")://\(url.host ?? "")")
+        let paramKeys = (appRemote.authorizationParameters(from: url) ?? [:]).keys.sorted().joined(separator: ",")
+        appendLog("Received callback: \(url.scheme ?? "")://\(url.host ?? "") [keys: \(paramKeys.isEmpty ? "none" : paramKeys)]")
         let parameters = appRemote.authorizationParameters(from: url)
         if let token = parameters?[SPTAppRemoteAccessTokenKey], !token.isEmpty {
             appRemote.connectionParameters.accessToken = token
             hasAccessToken = true
             connection = .connecting
-            appendLog("Access token received; connecting to App Remote...")
-            appRemote.connect()
+            appendLog("Access token received (\(token.count) chars); connecting once active...")
+            if UIApplication.shared.applicationState == .active {
+                scheduleConnect(delayMs: 350)
+            } else {
+                pendingConnectAfterCallback = true
+            }
         } else if let errorDesc = parameters?[SPTAppRemoteErrorDescriptionKey] {
             connection = .error(message: "Spotify authorization error: \(errorDesc)", requiresSpotifyInstall: false)
             appendLog("Authorization error: \(errorDesc)")
         } else {
+            connection = .error(message: "Callback URL had no Spotify token (check Redirect URI).", requiresSpotifyInstall: false)
             appendLog("Callback URL contained no Spotify App Remote parameters.")
         }
     }

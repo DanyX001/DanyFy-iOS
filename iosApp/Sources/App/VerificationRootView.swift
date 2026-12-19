@@ -48,12 +48,14 @@ struct VerificationRootView: View {
 private struct SpotifyVerificationTab: View {
     @ObservedObject var spotify: SpotifyAppRemoteBackend
     @Binding var customURI: String
+    @State private var copiedLabel: String?
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     statusCard
+                    dashboardSetupCard
                     if let np = spotify.nowPlaying {
                         nowPlayingCard(np)
                         capabilitiesCard
@@ -66,6 +68,57 @@ private struct SpotifyVerificationTab: View {
             .background(Color.black.ignoresSafeArea())
             .navigationTitle("DanyFy iOS · Phase 1")
         }
+    }
+
+    private var dashboardSetupCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Installed App Identity (Add to Spotify Dashboard)")
+                .font(.subheadline.weight(.semibold))
+
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Bundle ID").font(.caption).foregroundStyle(.secondary)
+                    Text(spotify.runtimeBundleID)
+                        .font(.caption.monospaced())
+                        .textSelection(.enabled)
+                }
+                Spacer()
+                Button(copiedLabel == "bundle" ? "Copied" : "Copy") {
+                    UIPasteboard.general.string = spotify.runtimeBundleID
+                    copiedLabel = "bundle"
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Redirect URI").font(.caption).foregroundStyle(.secondary)
+                    Text(spotify.redirectURIString)
+                        .font(.caption.monospaced())
+                        .textSelection(.enabled)
+                }
+                Spacer()
+                Button(copiedLabel == "redirect" ? "Copied" : "Copy") {
+                    UIPasteboard.general.string = spotify.redirectURIString
+                    copiedLabel = "redirect"
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+
+            HStack {
+                Text("Client ID: \(spotify.maskedClientID)")
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text("Spotify app: \(spotify.spotifyAppDetected ? "Installed" : "Not found")")
+                    .font(.caption2)
+                    .foregroundStyle(spotify.spotifyAppDetected ? .green : .red)
+            }
+        }
+        .padding(16)
+        .background(Color(white: 0.11), in: RoundedRectangle(cornerRadius: 16))
     }
 
     private var statusCard: some View {
