@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="immersive_shell_back">Înapoi</string>
+    <string name="immersive_shell_more">Mai multe opțiuni</string>
+    <string name="immersive_shell_search_hint">Caută</string>
+    <string name="immersive_shell_search_clear">Șterge căutarea</string>
+    <string name="immersive_shell_play">Redă</string>
+    <string name="immersive_shell_shuffle">Redare aleatorie</string>
+    <string name="immersive_shell_see_all">Vezi toate</string>
+    <string name="immersive_shell_now_playing">Se redă acum</string>
+</resources>

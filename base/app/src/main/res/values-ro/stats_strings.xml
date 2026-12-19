@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_tab_spotify">Pe Spotify</string>
+    <string name="stats_tab_phone">Pe acest telefon.</string>
+    <string name="stats_range_short">Ultimele 4 săptămâni</string>
+    <string name="stats_range_medium">Ultimele 6 luni</string>
+    <string name="stats_range_long">Anul trecut</string>
+    <string name="stats_artists_ranked">%1$d de artiști în ascultarea voastră</string>
+    <string name="stats_empty">Spotify nu are încă artiști sau melodii de top pentru această perioadă.</string>
+    <string name="stats_failed">Spotify nu ți-a trimis statisticile.</string>
+    <string name="stats_spotify_note">Spotify nu împărtășește numerele de reproducere sau minute ascultate: minutele sub \"Pe acest telefon\" sunt numerele proprii ale lui DanyFy.</string>
+    <string name="stats_weekly_minutes">Minutes pe săptămână</string>
+    <string name="stats_this_week">Săptămâna asta: %1$d minute</string>
+    <string name="stats_listening_stats">Ascultați statistici</string>
+    <string name="artist_top_short">Artistul tău # %1$d din ultimele 4 săptămâni</string>
+    <string name="artist_top_medium">Artistul # %1$d din ultimele 6 luni</string>
+    <string name="artist_top_long">Artistul tău # %1$d din anul trecut</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_audio_title">Surse audio</string>
+    <string name="sources_download_title">Surse de descărcare</string>
+    <string name="sources_audio_footer">Sunt întrebate de sus în jos pentru fiecare melodie: prima care o are o redă. Folosiți săgețile pentru a schimba ordinea.</string>
+    <string name="sources_download_footer">Sunt întrebate de sus în jos: prima sursă care are melodia oferă fișierul. Folosiți săgețile pentru a schimba ordinea.</string>
+    <string name="sources_account">Spotify</string>
+    <string name="sources_account_detail">Se redă când nicio sursă de deasupra nu are melodia</string>
+    <string name="sources_account_player">Playerul contului tău</string>
+    <string name="sources_ready">Gata</string>
+    <string name="sources_details_show">Afișează detaliile</string>
+    <string name="sources_details_hide">Ascunde detaliile</string>
+    <string name="sources_detail_version">Versiunea %1$s · de %2$s</string>
+    <string name="sources_last_used">Ultima: %1$s, %2$s</string>
+    <string name="sources_open">Deschide extensia</string>
+    <string name="sources_order_hint">Sursele sunt întrebate în ordinea setată în Setări (Redare, Descărcări).</string>
+    <string name="sources_below_account">Nu este întrebat: Spotify este deasupra</string>
+    <string name="source_pick_title">Sursa</string>
+    <string name="source_pick_detail">Reprodusează acest cântec și următoarele din sursa pe care o alegi, până când DanyFy se reîncepe.</string>
+    <string name="source_pick_playing">Joacă acum.</string>
+    <string name="source_pick_temporary">Provizoriu: prima până când DanyFy se reiniciează</string>
+    <string name="source_pick_reset">Întoarceți-vă la comanda mea.</string>
+    <string name="source_pick_reset_detail">Ordinea stabilită în Setări → Reprodusere</string>
+    <string name="source_pick_tag">temporar</string>
+    <string name="source_pick_missing">%1$s nu are acest cântec: continuă de unde a cântat, iar ordinea ta rămâne așa cum a fost.</string>
+    <string name="source_pick_next">%1$s cântece din următorul cântec: acesta continuă în timp ce cântă.</string>
+    <string name="source_pick_active">Alegerea temporară pentru această sesiune: %1$s este întrebată mai întâi, până când DanyFy se reia.</string>
+</resources>

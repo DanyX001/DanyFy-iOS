@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="df_previous">Назад</string>
+    <string name="df_play">Воспроизвести</string>
+    <string name="df_pause">Пауза</string>
+    <string name="df_next">Далее</string>
+    <string name="df_like">Нравится</string>
+    <string name="df_unlike">Убрать из любимых</string>
+    <string name="df_repeat_song">Повторять трек</string>
+    <string name="df_repeat_off">Отключить повтор</string>
+    <string name="df_channel_playback">Воспроизведение</string>
+    <string name="df_back_15">Назад на 15 секунд</string>
+    <string name="df_forward_15">Вперёд на 15 секунд</string>
+</resources>

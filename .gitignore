@@ -1,0 +1,34 @@
+# build outputs
+build/
+builds/
+.gradle/
+.kotlin/
+*.apk
+*.ipa
+*.xcodeproj/
+*.zip
+*.log
+dist/
+local.properties
+# device captures (logs can contain session data)
+tools/captures/
+base/tools/captures/
+__pycache__/
+.idea/
+PROMPT-*.md
+# internal working notes (account, device, local paths): kept on the machine, never published
+HANDOFF.md
+ANNEXE-ETAT.txt
+docs/RESTE-A-FAIRE.md
+tools/handoff_state.sh
+REDDIT-*.md
+tools/qa-results/
+
+# Android signing keys (never commit in iOS fork)
+base/keystore/
+
+# iOS local secrets & generated frameworks
+iosApp/Config/Local.xcconfig
+iosApp/Frameworks/*.xcframework/
+iosApp/DerivedData/
+iosApp/build/

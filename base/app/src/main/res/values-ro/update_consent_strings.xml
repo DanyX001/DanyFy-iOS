@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_code_title">Codul %1$s a fost schimbat (%2$d de linii, + %3$d /− %4$d)</string>
+    <string name="update_code_body">Extensia are permisiuni sensibile, pentru acțiuni critice sau acces extins la rețea. Codul nou poate rula doar cu acordul tău.</string>
+    <string name="update_code_files">Fișiere modificate: %1$s</string>
+    <string name="update_code_update">Actualizează</string>
+    <string name="update_code_later">Nu acum</string>
+    <string name="update_check_waiting">A fost găsită o actualizare. Se va aplica automat în 24 de ore.</string>
+    <string name="update_check_repo_changed">Actualizarea refuzată: repository-ul a schimbat proprietarul</string>
+    <string name="update_repo_changed_title">Repositoriul a schimbat proprietarul</string>
+    <string name="update_repo_changed_body">Acest depozit a fost reînregistrat sau transferat sub același nume, iar actualizările lui sunt blocate. Îl poți dezinstala sau reinstala dacă ai încredere în noul proprietar.</string>
+    <string name="update_author_owner">de către %1$s · depozit de către %2$s</string>
+    <string name="update_author_unverified">până la %1$s · nu verificat</string>
+</resources>

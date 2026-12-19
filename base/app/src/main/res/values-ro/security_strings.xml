@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_playback_mirror">Menține redarea Spotify fără sunet și înregistrează ascultările în contul tău.</string>
+    <string name="action_attest">Confirmă că aplicația este DanyFy</string>
+    <string name="action_ui_style">Schimbă aspectul</string>
+    <string name="mirror_indicator">Spotify reflectat de %1$s</string>
+</resources>

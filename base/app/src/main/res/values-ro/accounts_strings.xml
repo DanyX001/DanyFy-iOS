@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accounts_title">Conturi</string>
+    <string name="accounts_switch_row">Schimbă contul</string>
+    <string name="accounts_switch_row_detail">Conturile tale Spotify de pe acest telefon</string>
+    <string name="accounts_add">Adaugă un cont</string>
+    <string name="accounts_add_detail">Deschide pagina de autentificare Spotify. Celelalte conturi rămân conectate.</string>
+    <string name="accounts_add_single_detail">Deconectează contul curent și deschide pagina de autentificare Spotify.</string>
+    <string name="accounts_not_signed_in">Neautentificat</string>
+    <string name="accounts_in_use">În uz</string>
+    <string name="accounts_plan_premium">Premiu</string>
+    <string name="accounts_plan_free">Gratuit</string>
+    <string name="accounts_switch_title">Treci la contul %1$s?</string>
+    <string name="accounts_switch_text">Redarea se oprește. Descărcările și istoricul de ascultare aparțin fiecărui cont. Extensiile continuă să funcționeze.</string>
+    <string name="accounts_switch_confirm">Schimbă contul</string>
+    <string name="accounts_remove">Elimină</string>
+    <string name="accounts_remove_title">Elimini contul %1$s?</string>
+    <string name="accounts_remove_text">Datele de autentificare, datele web și istoricul de ascultare ale contului sunt șterse de pe telefon. Descărcările se păstrează separat și reapar dacă adaugi contul din nou.</string>
+    <string name="accounts_footer">Fiecare cont rămâne conectat pe telefon. Trecerea la alt cont oprește redarea. Descărcările și istoricul rămân asociate conturilor lor, iar extensiile continuă să funcționeze.</string>
+    <string name="accounts_single_footer">Componenta WebView a telefonului păstrează un singur cont conectat. Schimbarea sau adăugarea unui cont îl deconectează pe cel curent și deschide pagina de autentificare Spotify. Actualizează Android System WebView pentru a păstra mai multe conturi conectate.</string>
+    <string name="accounts_back_to">Înapoi la %1$s</string>
+</resources>

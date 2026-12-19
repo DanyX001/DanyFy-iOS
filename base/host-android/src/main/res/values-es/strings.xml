@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="df_previous">Anterior</string>
+    <string name="df_play">Reproducir</string>
+    <string name="df_pause">Pausa</string>
+    <string name="df_next">Siguiente</string>
+    <string name="df_like">Me gusta</string>
+    <string name="df_unlike">Quitar Me gusta</string>
+    <string name="df_repeat_song">Repetir canción</string>
+    <string name="df_repeat_off">Desactivar repetición</string>
+    <string name="df_channel_playback">Reproducción</string>
+    <string name="df_back_15">Retroceder 15 segundos</string>
+    <string name="df_forward_15">Avanzar 15 segundos</string>
+</resources>

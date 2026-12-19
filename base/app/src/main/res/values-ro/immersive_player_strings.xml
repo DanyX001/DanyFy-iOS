@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="immersive_player_play">Redă</string>
+    <string name="immersive_player_pause">Pauză</string>
+    <string name="immersive_player_previous">Anterior</string>
+    <string name="immersive_player_next">Următor</string>
+    <string name="immersive_player_like">Adaugă la Melodii apreciate</string>
+    <string name="immersive_player_unlike">Elimină din Melodii apreciate</string>
+    <string name="immersive_player_more">Mai multe opțiuni</string>
+    <string name="immersive_player_lyrics">Versuri</string>
+    <string name="immersive_player_lyrics_close">Închide versurile</string>
+    <string name="immersive_player_queue">Urmează</string>
+    <string name="immersive_player_queue_close">Închide coada de redare</string>
+    <string name="immersive_player_devices">Dispozitive</string>
+    <string name="immersive_player_shuffle_on">Redare aleatorie activată</string>
+    <string name="immersive_player_shuffle_off">Redare aleatorie dezactivată</string>
+    <string name="immersive_player_repeat_off">Repetare dezactivată</string>
+    <string name="immersive_player_repeat_all">Repetă toate melodiile</string>
+    <string name="immersive_player_repeat_one">Repetă melodia</string>
+    <string name="immersive_player_repeat_once">Repetă o singură dată</string>
+    <string name="immersive_player_volume_down">Redu volumul</string>
+    <string name="immersive_player_volume_up">Mărește volumul</string>
+    <string name="immersive_player_ad">Reclamă</string>
+    <string name="immersive_player_added_to_liked">Adăugată la Melodii apreciate</string>
+    <string name="immersive_scrub_half_speed">Derulare la jumătate de viteză</string>
+    <string name="immersive_scrub_quarter_speed">Derulare la un sfert din viteză</string>
+    <string name="immersive_scrub_fine">Derulare de precizie</string>
+    <string name="immersive_quality_lossless">Fără pierderi</string>
+    <string name="immersive_quality_hires">Hi-Res fără pierderi</string>
+    <string name="immersive_quality_spatial">Sunet spațial</string>
+    <string name="immersive_queue_autoplay">Redare automată</string>
+    <string name="immersive_queue_history">Istoric</string>
+    <string name="immersive_queue_history_empty">Melodiile redate în această sesiune vor apărea aici.</string>
+</resources>

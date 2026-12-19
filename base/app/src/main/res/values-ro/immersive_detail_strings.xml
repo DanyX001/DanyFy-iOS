@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="immersive_detail_pause">Pauză</string>
+    <string name="immersive_detail_save">Salvează în bibliotecă</string>
+    <string name="immersive_detail_unsave">Elimină din bibliotecă</string>
+    <string name="immersive_detail_find">Caută în listă</string>
+    <string name="immersive_detail_smart_shuffle_on">Redare aleatorie inteligentă activată. Recomandările sunt adăugate la lista redată aleatoriu.</string>
+    <string name="immersive_detail_more">Mai mult</string>
+    <string name="immersive_detail_less">Mai puțin</string>
+    <string name="immersive_detail_featured_on">Apare și pe</string>
+    <string name="immersive_detail_remove_local">Elimină din acest playlist</string>
+    <string name="immersive_detail_follow">Urmărește</string>
+    <string name="immersive_detail_unfollow">Nu mai urmări</string>
+</resources>

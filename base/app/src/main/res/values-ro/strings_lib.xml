@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="lib_radio_unplayable">
+        <item quantity="one">Mai corespunde %d post, care folosește un format de redare neacceptat.</item>
+        <item quantity="few">Mai corespund %d posturi, care folosesc un format de redare neacceptat.</item>
+        <item quantity="other">Mai corespund %d de posturi, care folosesc un format de redare neacceptat.</item>
+    </plurals>
+</resources>

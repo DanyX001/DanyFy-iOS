@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="df_previous">上一首</string>
+    <string name="df_play">播放</string>
+    <string name="df_pause">暂停</string>
+    <string name="df_next">下一首</string>
+    <string name="df_like">点赞</string>
+    <string name="df_unlike">取消点赞</string>
+    <string name="df_repeat_song">单曲循环</string>
+    <string name="df_repeat_off">关闭循环</string>
+    <string name="df_channel_playback">播放</string>
+    <string name="df_back_15">后退 15 秒</string>
+    <string name="df_forward_15">快进 15 秒</string>
+</resources>

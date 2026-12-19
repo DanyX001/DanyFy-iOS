@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="df_previous">Προηγούμενο</string>
+    <string name="df_play">Αναπαραγωγή</string>
+    <string name="df_pause">Παύση</string>
+    <string name="df_next">Επόμενο</string>
+    <string name="df_like">Μου αρέσει</string>
+    <string name="df_unlike">Δεν μου αρέσει πια</string>
+    <string name="df_repeat_song">Επανάληψη τραγουδιού</string>
+    <string name="df_repeat_off">Απενεργοποίηση επανάληψης</string>
+    <string name="df_channel_playback">Αναπαραγωγή</string>
+    <string name="df_back_15">Πίσω 15 δευτερόλεπτα</string>
+    <string name="df_forward_15">Μπροστά 15 δευτερόλεπτα</string>
+</resources>

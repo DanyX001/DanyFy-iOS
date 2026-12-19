@@ -1,0 +1,4 @@
+// Copy to Local.xcconfig (gitignored) and set your Spotify Developer Dashboard Client ID.
+// Redirect URI in Spotify Dashboard must be: danyfy://spotify-login-callback
+// iOS Bundle ID in Spotify Dashboard must be: com.danyfy.ios
+SPOTIFY_CLIENT_ID = YOUR_SPOTIFY_CLIENT_ID_HERE

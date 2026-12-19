@@ -1,0 +1,9 @@
+{
+  "version": "1.0.376",
+  "versionCode": 376,
+  "pageUrl": "http://5.252.101.69:8096/",
+  "apkUrlArm64": "http://5.252.101.69:8096/downloads/DanyFy-Beta-1.0.376-ARMv8.apk",
+  "apkUrlArm32": "http://5.252.101.69:8096/downloads/DanyFy-Beta-1.0.376-ARMv7.apk",
+  "apkUrlUniversal": "http://5.252.101.69:8096/downloads/DanyFy-Beta-1.0.376-Universal.apk",
+  "notes": "\n- Local Files now opens on your music folders with an All songs button at the top\n- Tap any folder to browse, search, play, or shuffle just that folder's tracks"
+}

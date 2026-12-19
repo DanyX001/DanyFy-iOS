@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_liquid_glass_title">Liquid Glass</string>
+    <string name="settings_liquid_glass_detail">Barele curbează și reflectă imaginea paginii din spate, ca sticla.</string>
+    <string name="settings_liquid_glass_unsupported">Necesită Android 12 sau mai recent.</string>
+    <string name="settings_liquid_glass_reduced">Folosește efectul de sticlă mată când telefonul reduce estomparea sau animațiile.</string>
+    <string name="immersive_expand_tab_bar">Arată toate filele</string>
+</resources>

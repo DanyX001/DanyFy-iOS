@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DanyFy</string>
+    <string name="aa_playlists">Playlisturi</string>
+    <string name="aa_albums">Albume</string>
+    <string name="aa_artists">Artiști</string>
+    <string name="settings_amoled_theme">Tema iubită</string>
+    <string name="settings_amoled_theme_subtitle">Fundal negru pur pentru a economisi bateria</string>
+    <string name="main_update_available">O nouă actualizare este disponibilă</string>
+    <string name="notif_action_play">Redă</string>
+    <string name="notif_action_pause">Pauză</string>
+    <string name="notif_shuffle_enable">Activează redarea aleatorie</string>
+    <string name="notif_shuffle_disable">Dezactivează redarea aleatorie</string>
+    <string name="notif_shuffle_disable_smart">Dezactivează redarea aleatorie inteligentă</string>
+    <string name="energy_saver_title">Economisire baterie</string>
+    <string name="energy_saver_summary">Dezactivează Canvas și simplifică videoclipurile și animațiile.</string>
+    <string name="performance_mode">Mod de performanță</string>
+    <string name="performance_mode_desc">Reduce suprafețele estompate și animațiile pe telefoanele mai lente. Aspectul rămâne același.</string>
+    <string name="playback_seek_description">Poziția de redare</string>
+    <string name="account_page_title">Contul Spotify</string>
+    <string name="account_page_detail">Plan, confidențialitate și dispozitive, pe spotify.com</string>
+    <string name="player_source_downloaded">Descărcată</string>
+    <string name="extension_change_write">Acum este permis să trimiteți la Spotify: %1$s</string>
+    <string name="background_playback_restricted">Sistemul restricționează activitatea în fundal. Sunetul poate avea întreruperi sau se poate opri cu ecranul stins.</string>
+    <string name="background_playback_restricted_action">Activitatea în fundal este blocată în setările sistemului. Deschide setările aplicației, intră la Utilizarea bateriei și permite activitatea în fundal.</string>
+    <string name="background_playback_coloros">Pe telefoanele OPPO, OnePlus și realme, deschide Setări aplicație › Utilizarea bateriei și permite activitatea în fundal.</string>
+    <string name="background_restricted_dialog_title">Permite redarea în fundal</string>
+    <string name="background_restricted_dialog_open">Deschide setările aplicației</string>
+    <string name="background_restricted_dialog_later">Mai târziu.</string>
+</resources>

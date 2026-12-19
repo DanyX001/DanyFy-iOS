@@ -1,0 +1,373 @@
+/*
+ * Adapted from BitChord (https://github.com/kushagrasinghx/BitChord), GPL-3.0-or-later,
+ * app/src/main/java/com/music/bitchord/ui/components/MiniPlayer.kt at edc1e6f.
+ * Modified for DanyFy, 2026-10.
+ *
+ * Changes: the 56dp capsule (radius 28) with cover, credits, play/pause and next, a swipe along
+ * it to change track and a pull up to open the player. The dock and the
+ * loading/locked states of a shared session are left out; the capsule is the Immersive glass
+ * (immersiveGlassSurface: Liquid Glass or frost).
+ */
+package com.music.spotui.ui.immersive.player
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.danyfy.engine.R
+import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
+import com.bumptech.glide.integration.compose.GlideImage
+import com.bumptech.glide.integration.compose.placeholder
+import com.music.spotui.di.Haptics
+import com.music.spotui.di.SongPlayer
+import com.music.spotui.ui.components.rememberFrameClock
+import com.music.spotui.ui.components.titleMarquee
+import com.music.spotui.ui.immersive.Immersive
+import com.music.spotui.ui.immersive.components.ImmersivePressIndication
+import com.music.spotui.ui.immersive.components.immersivePressScale
+import com.music.spotui.ui.immersive.shell.ChromeFrostBlur
+import com.music.spotui.ui.immersive.shell.immersiveGlassSurface
+import com.music.spotui.ui.navigation.PlayerSheet
+import com.music.spotui.ui.viewmodel.PlayerViewModel
+import kotlin.math.abs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+private val GLYPH_SLOT = 40.dp
+private val GLYPH_SIZE = 32.dp
+private val ART_CORNER = 8.dp
+private val ART_SHAPE = RoundedCornerShape(ART_CORNER)
+private val MINI_HEIGHT = 56.dp
+private val MINI_PLAYER_SHAPE = RoundedCornerShape(MINI_HEIGHT / 2)
+
+/** How far the capsule is swiped along to change track. */
+private val TRACK_SWIPE_THRESHOLD = 72.dp
+
+/**
+ * The floating capsule over the pages: cover, title and artist, play/pause and next. A tap (or a
+ * pull up) opens the player ([PlayerSheet.show]); a swipe along it changes track. Nothing is drawn
+ * while nothing is playing. Give it the horizontal margin and the room above the tab bar through
+ * [modifier]; it fills the width it is given.
+ */
+@OptIn(ExperimentalGlideComposeApi::class)
+@Composable
+fun ImmersiveMiniPlayer(modifier: Modifier = Modifier) {
+    val vm: PlayerViewModel = viewModel()
+    // A crossfade: the words stay the outgoing song's until half way (see SongBlend).
+    val blend = com.music.spotui.ui.components.rememberSongBlend()
+    val outgoing = blend?.takeIf { it.outgoingWords }?.song
+    val title = outgoing?.title ?: vm.currentSongTitle.value
+    if (title.isBlank()) return
+    val singer = outgoing?.artist ?: vm.currentSongSinger.value
+    val cover = vm.currentSongCoverUri.value
+    val playing = vm.currentSongPlayingState.value
+    val adPlaying = SongPlayer.adPlaying
+    val buffering = SongPlayer.isBuffering
+    val np by SongPlayer.nowPlaying
+    com.music.spotui.ui.components.WarmCanvasAndNext(np)
+    val shape = MINI_PLAYER_SHAPE
+    val capsuleSource = remember { MutableInteractionSource() }
+    val swipeX = remember { Animatable(0f) }
+    val swipeY = remember { Animatable(0f) }
+    val liveDragX = remember { mutableFloatStateOf(0f) }
+    val liveDragY = remember { mutableFloatStateOf(0f) }
+    val draggingX = remember { mutableStateOf(false) }
+    val draggingY = remember { mutableStateOf(false) }
+    val swipeArmed = remember { mutableStateOf(false) }
+    val armedScale = animateFloatAsState(
+        targetValue = if (swipeArmed.value) 1.02f else 1f,
+        animationSpec = com.music.spotui.ui.immersive.motion.ImmersiveMotion.pressSpring(),
+        label = "miniSwipeArmed",
+    )
+    val swipeScope = rememberCoroutineScope()
+    val playerCovered by PlayerSheet.covered
+    val progressFrame = rememberFrameClock(playing && !adPlaying && !buffering && !playerCovered, fps = 4)
+    DisposableEffect(Unit) {
+        onDispose { PlayerDockBounds.miniArtInWindow = null }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(MINI_HEIGHT)
+            // Where the Classic sheet rises from; kept up to date for the pages that read it.
+            .onGloballyPositioned { PlayerSheet.miniTop = it.boundsInWindow().top }
+            .graphicsLayer {
+                val dx = if (draggingX.value) liveDragX.floatValue else swipeX.value
+                val dy = if (draggingY.value) liveDragY.floatValue else swipeY.value
+                val s = armedScale.value
+                val (sx, sy) = com.music.spotui.ui.immersive.shell.StickyDragMath.stretchScale(
+                    offsetX = dx * 0.45f,
+                    offsetY = dy,
+                    maxPx = 56f,
+                    maxStretch = 0.045f,
+                )
+                translationX = dx * 0.45f
+                translationY = dy
+                scaleX = s * sx
+                scaleY = s * sy
+                alpha = (1f - (abs(dx) / 520f)).coerceIn(0.68f, 1f)
+            }
+            .miniPlayerGestures(swipeX, swipeY, liveDragX, liveDragY, draggingX, draggingY, swipeArmed, swipeScope)
+            .immersiveGlassSurface(shape, interactionSource = capsuleSource, blur = ChromeFrostBlur)
+            .clip(shape)
+            .clickable(interactionSource = capsuleSource, indication = ImmersivePressIndication) {
+                Haptics.light()
+                PlayerSheet.show()
+            },
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .onGloballyPositioned { PlayerDockBounds.miniArtInWindow = it.windowArtRect() }
+                    .clip(ART_SHAPE)
+                    .background(Color.Black.copy(alpha = 0.18f)),
+            ) {
+                GlideImage(
+                    model = cover.takeIf { it.isNotBlank() },
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    loading = placeholder(R.drawable.placeholder),
+                    failure = placeholder(R.drawable.placeholder),
+                    modifier = Modifier.size(40.dp),
+                )
+                // The outgoing cover dissolving into this one.
+                com.music.spotui.ui.components.SongBlendCover(blend, Modifier.size(40.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f).graphicsLayer { alpha = blend?.wordsAlpha() ?: 1f }) {
+                Text(
+                    text = if (adPlaying) stringResource(R.string.immersive_player_ad) else title,
+                    // Title and artist set close, as the official mini player: the default line heights left a gap.
+                    style = Immersive.BodyStrong.copy(fontSize = 15.sp, lineHeight = 19.sp),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    // Once per song then rests: the mini player is always on screen.
+                    modifier = Modifier.titleMarquee(iterations = 1),
+                )
+                if (!adPlaying) {
+                    Text(
+                        text = singer, style = Immersive.Subhead.copy(lineHeight = 16.sp), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.titleMarquee(iterations = 1),
+                    )
+                }
+            }
+            // The spinner and the button hand over in a short fade, not in one frame.
+            com.music.spotui.ui.components.LoadedFade(buffering) { loading ->
+            if (loading) {
+                Box(Modifier.size(GLYPH_SLOT), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = Immersive.Text, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+                }
+            } else {
+                Box(
+                    Modifier
+                        .immersivePressScale(pressedScale = 0.88f)
+                        .size(GLYPH_SLOT)
+                        .clip(CircleShape)
+                        .clickable {
+                            Haptics.click()
+                            // The same optimistic update as the Classic mini player: the glyph flips at once.
+                            if (playing) SongPlayer.pause() else SongPlayer.play()
+                            vm.updateSongState(cover, vm.currentSongTitle.value, vm.currentSongSinger.value, !playing, vm.currentSongId.value, vm.currentSongIndex.value, vm.currentSongAlbum.value)
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    // Play and pause swap as in the full player.
+                    com.music.spotui.ui.components.GlyphSwap(playing) { on ->
+                        Icon(
+                            imageVector = if (on) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            contentDescription = stringResource(if (on) R.string.immersive_player_pause else R.string.immersive_player_play),
+                            tint = Immersive.Text,
+                            modifier = Modifier.size(GLYPH_SIZE),
+                        )
+                    }
+                }
+            }
+            }
+            Box(
+                Modifier
+                    .immersivePressScale(pressedScale = 0.88f)
+                    .size(GLYPH_SLOT)
+                    .clip(CircleShape)
+                    .clickable {
+                        Haptics.click()
+                        SongPlayer.swipeNext()
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.SkipNext,
+                    contentDescription = stringResource(R.string.immersive_player_next),
+                    tint = Immersive.Text,
+                    modifier = Modifier.size(GLYPH_SIZE),
+                )
+            }
+        }
+        // Subtle hairline playback progress at the capsule foot, read in draw phase only.
+        if (!adPlaying) Canvas(
+            Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .height(2.dp)
+                // Its own layer: the 4 Hz tick re-records this hairline, not the capsule.
+                .graphicsLayer(),
+        ) {
+            progressFrame.value
+            val dur = SongPlayer.getDuration().coerceAtLeast(1L)
+            val frac = (SongPlayer.getCurrentPosition().toFloat() / dur).coerceIn(0f, 1f)
+            if (frac > 0f) {
+                drawRect(
+                    color = Immersive.Text.copy(alpha = 0.42f),
+                    topLeft = Offset.Zero,
+                    size = Size(size.width * frac, size.height),
+                )
+            }
+        }
+    }
+}
+
+
+/**
+ * A swipe along the capsule follows the finger on GPU layers and changes track past [TRACK_SWIPE_THRESHOLD];
+ * a pull up opens the player. A tap is left to the capsule's own click.
+ */
+private fun Modifier.miniPlayerGestures(
+    dragX: Animatable<Float, AnimationVector1D>,
+    dragY: Animatable<Float, AnimationVector1D>,
+    liveDragX: MutableFloatState,
+    liveDragY: MutableFloatState,
+    draggingX: MutableState<Boolean>,
+    draggingY: MutableState<Boolean>,
+    armedState: MutableState<Boolean>,
+    scope: CoroutineScope,
+): Modifier = pointerInput(Unit) {
+    val threshold = TRACK_SWIPE_THRESHOLD.toPx()
+    val disarmThreshold = threshold * 0.85f
+    val maxStickyYPx = 3.dp.toPx()
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        val slopped = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() } ?: return@awaitEachGesture
+        val moved = slopped.position - down.position
+        if (abs(moved.y) > abs(moved.x)) {
+            if (moved.y < 0f) {
+                Haptics.light()
+                PlayerSheet.show()
+                drag(slopped.id) { it.consume() }
+                return@awaitEachGesture
+            }
+            var draggedY = moved.y
+            draggingY.value = true
+            liveDragY.floatValue = com.music.spotui.ui.immersive.shell.StickyDragMath.rubberBand(draggedY, maxStickyYPx)
+            try {
+                drag(slopped.id) { change ->
+                    draggedY += change.positionChange().y
+                    change.consume()
+                    liveDragY.floatValue = com.music.spotui.ui.immersive.shell.StickyDragMath.rubberBand(draggedY, maxStickyYPx)
+                }
+            } finally {
+                val releaseY = liveDragY.floatValue
+                scope.launch {
+                    dragY.snapTo(releaseY)
+                    draggingY.value = false
+                    dragY.animateTo(0f, spring(dampingRatio = 0.60f, stiffness = 420f))
+                }
+            }
+            return@awaitEachGesture
+        }
+        var dragged = moved.x
+        var detentHit = abs(dragged) >= threshold
+        armedState.value = detentHit
+        if (detentHit) Haptics.threshold(true)
+        draggingX.value = true
+        liveDragX.floatValue = dragged
+        try {
+            val finished = drag(slopped.id) { change ->
+                dragged += change.positionChange().x
+                change.consume()
+                liveDragX.floatValue = dragged
+                if (!detentHit && abs(dragged) >= threshold) {
+                    detentHit = true
+                    armedState.value = true
+                    Haptics.threshold(true)
+                } else if (detentHit && abs(dragged) < disarmThreshold) {
+                    detentHit = false
+                    armedState.value = false
+                    Haptics.threshold(false)
+                }
+            }
+            if (finished) {
+                when {
+                    dragged <= -threshold -> SongPlayer.swipeNext()
+                    dragged >= threshold -> SongPlayer.previous()
+                }
+            }
+        } finally {
+            armedState.value = false
+            val releaseX = liveDragX.floatValue
+            scope.launch {
+                dragX.snapTo(releaseX)
+                draggingX.value = false
+                dragX.animateTo(0f, spring(dampingRatio = 0.65f, stiffness = 420f))
+            }
+        }
+    }
+}

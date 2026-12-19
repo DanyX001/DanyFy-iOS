@@ -1,0 +1,68 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+package com.music.spotui.pass
+
+import android.content.Intent
+import android.net.Uri
+import com.danyfy.pass.PassCrypto
+import com.danyfy.pass.PassInvite
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/**
+ * The pass QR code read by a phone's camera: its link opens this app's main activity (the
+ * manifest's filters), and only the pass's links are taken by [PassLinks].
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = android.app.Application::class)
+class PassLinkIntentTest {
+    private val invite = PassInvite("192.168.1.20", 41234, PassCrypto.keyPair().public.encoded, PassCrypto.randomBytes(16), "Salon TV")
+
+    private fun opens(link: String): List<String> {
+        val app = RuntimeEnvironment.getApplication()
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse(link)).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(app.packageName)
+        return app.packageManager.queryIntentActivities(view, 0).map { it.activityInfo.name }
+    }
+
+    @Test fun `the QR code's link opens the main activity, as the codes of before`() {
+        assertEquals(listOf("com.danyfy.MainActivity"), opens(invite.toText()))
+        val old = invite.toText().replace("danyfy://pass?v=1&", "danyfy-pass:1?")
+        assertEquals(listOf("com.danyfy.MainActivity"), opens(old))
+    }
+
+    @Test fun `another link of the scheme opens nothing`() {
+        assertTrue(opens("danyfy://settings?x=1").isEmpty())
+        assertTrue(opens("https://example.com/pass").isEmpty())
+    }
+
+    @Test fun `only the pass's links are taken`() {
+        assertTrue(PassLinks.isPassLink(invite.toText()))
+        assertTrue(PassLinks.isPassLink("danyfy://pass?broken"))
+        assertTrue(PassLinks.isPassLink("danyfy-pass:1?a=1"))
+        assertFalse(PassLinks.isPassLink("https://open.spotify.com/track/0000000000000000000000"))
+        assertFalse(PassLinks.isPassLink("spotify:track:0000000000000000000000"))
+    }
+
+    @Test fun `pref and extension filters drop large local caches while keeping user settings and packages`() {
+        assertTrue(PassAndroid.shouldSendPrefFile("settings_prefs", 4_096))
+        assertTrue(PassAndroid.shouldSendPrefFile("danyfy_prefs", 1_024))
+        assertFalse(PassAndroid.shouldSendPrefFile("LibraryCache", 1_024))
+        assertFalse(PassAndroid.shouldSendPrefFile("LikedSongs", 1_024))
+        assertFalse(PassAndroid.shouldSendPrefFile("music_video", 1_024))
+        assertFalse(PassAndroid.shouldSendPrefFile("offline_crypto", 1_024))
+        assertFalse(PassAndroid.shouldSendPrefFile("custom_cache", 1_024))
+        assertFalse(PassAndroid.shouldSendPrefFile("settings_prefs", 512 * 1024L))
+
+        assertTrue(PassAndroid.shouldSendExtensionFile("registry.json", 1_024))
+        assertTrue(PassAndroid.shouldSendExtensionFile("io.danyfy.motioncanvas/package.zip", 50_000))
+        assertFalse(PassAndroid.shouldSendExtensionFile("cache/blocked.json", 512))
+        assertFalse(PassAndroid.shouldSendExtensionFile("io.danyfy.motioncanvas/cache/clip.mp4", 500_000))
+        assertFalse(PassAndroid.shouldSendExtensionFile("io.danyfy.motioncanvas/log.txt", 4_096))
+        assertFalse(PassAndroid.shouldSendExtensionFile("io.danyfy.huge/package.zip", 16 * 1024 * 1024L))
+    }
+}

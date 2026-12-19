@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="immersive_screens_account">Cont</string>
+    <string name="immersive_screens_account_page">Pagina contului</string>
+    <string name="immersive_screens_account_page_detail">Abonament, confidențialitate și dispozitive</string>
+    <string name="immersive_screens_top_result">Rezultatul principal</string>
+    <string name="immersive_screens_reset_order">Revino la ordinea implicită</string>
+</resources>

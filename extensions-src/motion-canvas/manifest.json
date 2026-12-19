@@ -1,0 +1,106 @@
+{
+  "id": "io.danyfy.motioncanvas",
+  "name": "Motion Canvas",
+  "version": "1.0.9",
+  "versionCode": 10,
+  "apiVersion": 1,
+  "author": "DanyFy Visuals Lab",
+  "description": "Displays Apple Motion Artwork on tracks and artist profiles in the Immersive player.",
+  "icon": "icon.png",
+  "category": "look",
+  "tags": ["canvas", "motion", "artwork", "video", "visuals"],
+  "replaces": ["io.danyfy.applecanvas"],
+  "changelog": "v1.0.9: Returns Apple's matching artist-motion preview frame so artist pages show the Apple image immediately while the motion loop starts.",
+  "welcome": {
+    "message": "Motion Canvas is active! Animated album visuals and Apple Music artist-profile motion artwork are available where published.",
+    "steps": [
+      "Open an artist profile with Apple Music motion artwork, or play a track with album Canvas support.",
+      "Open Settings → Extensions → Motion Canvas to pick Square (1:1) or Portrait (3:4) framing, choose quality, or clear cached links."
+    ]
+  },
+  "actions": [
+    {
+      "name": "canvas.provide",
+      "why": "Shows Apple Motion Artwork for tracks and artist profiles"
+    },
+    {
+      "name": "network",
+      "hosts": ["amp-api.music.apple.com", "itunes.apple.com", "music.apple.com", "mvod.itunes.apple.com", "*.itunes.apple.com"],
+      "why": "Resolves high-resolution animated album artwork video streams"
+    },
+    {
+      "name": "storage",
+      "why": "Caches resolved motion artwork links to speed up playback start"
+    },
+    {
+      "name": "settings.page",
+      "why": "Customize portrait or square framing, stream quality, and clear cached links"
+    },
+    {
+      "name": "notify",
+      "why": "Confirms when the Motion Canvas link cache has been cleared"
+    }
+  ],
+  "settings": [
+    {
+      "key": "enabled",
+      "type": "toggle",
+      "label": "Enable Motion Canvas",
+      "description": "Show animated album artwork when track Canvas is unavailable",
+      "default": true
+    },
+    {
+      "key": "format",
+      "type": "choice",
+      "label": "Canvas Framing",
+      "description": "Square (1:1) matches the album cover; Portrait (3:4) fills vertical full-screen mode",
+      "default": "square",
+      "options": ["square", "tall"]
+    },
+    {
+      "key": "quality",
+      "type": "choice",
+      "label": "Video Quality",
+      "description": "Original HD delivers maximum sharpness; Balanced and Saver reduce mobile data",
+      "default": "high",
+      "options": ["high", "balanced", "saver"]
+    },
+    {
+      "key": "clear_cache",
+      "type": "button",
+      "label": "Clear Motion Artwork Cache",
+      "description": "Forget cached album links so DanyFy fetches fresh visuals"
+    }
+  ],
+  "translations": {
+    "en": {
+      "settings": {
+        "enabled": {
+          "label": "Enable Motion Canvas",
+          "description": "Show animated album artwork when track Canvas is unavailable"
+        },
+        "format": {
+          "label": "Canvas Framing",
+          "description": "Square (1:1) matches the album cover ratio; Portrait (3:4) fits vertical full-screen mode",
+          "options": [
+            "Square 1:1 (Animated Album Cover)",
+            "Portrait 3:4 (Full-Screen Mode)"
+          ]
+        },
+        "quality": {
+          "label": "Video Quality",
+          "description": "Choose Original HD sharpness or lower data usage presets",
+          "options": [
+            "Original HD (1080p-1440p H.264, Sharpest)",
+            "Balanced (~664-960px H.264, Smooth 4G)",
+            "Data Saver (~486px H.264, Fastest)"
+          ]
+        },
+        "clear_cache": {
+          "label": "Clear Motion Artwork Cache",
+          "description": "Forget cached album links and force fresh motion artwork lookups"
+        }
+      }
+    }
+  }
+}

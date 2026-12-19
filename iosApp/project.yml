@@ -1,0 +1,55 @@
+# DanyFy for iOS (https://github.com/DanyX001/DanyFy), GPL-3.0.
+# Generate DanyFy.xcodeproj on macOS with: xcodegen generate
+name: DanyFy
+options:
+  bundleIdPrefix: com.danyfy
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  SpotifyiOS:
+    url: https://github.com/spotify/ios-sdk
+    from: 5.0.1
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0.376"
+    CURRENT_PROJECT_VERSION: "376"
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+targets:
+  DanyFy:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources
+      - path: Resources
+    configFiles:
+      Debug: Config/Build.xcconfig
+      Release: Config/Build.xcconfig
+    settings:
+      base:
+        PRODUCT_NAME: DanyFy
+        PRODUCT_BUNDLE_IDENTIFIER: com.danyfy.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Info.plist
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "-ObjC"
+        FRAMEWORK_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(PROJECT_DIR)/Frameworks"
+    dependencies:
+      - package: SpotifyiOS
+        product: SpotifyiOS
+      - framework: Frameworks/DanyFyCore.xcframework
+        embed: false
+    scheme:
+      testTargets: []

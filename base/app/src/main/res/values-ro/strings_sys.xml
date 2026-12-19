@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_update_open_page">Deschide pagina de eliberare</string>
+    <string name="sys_update_conflict">Android a refuzat această versiune pe baza aplicației instalate: a fost semnată cu o altă cheie. Descărcați-o de pe pagina de lansare și dezactivați mai întâi această aplicație dacă Android cere.</string>
+</resources>

@@ -1,0 +1,119 @@
+name: DanyFy iOS Build (.ipa)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      spotify_client_id:
+        description: "Optional Spotify Developer Client ID override (defaults to SPOTIFY_IOS_CLIENT_ID secret)"
+        required: false
+        type: string
+
+jobs:
+  verify-kmp-core:
+    name: Verify KMP Core & iOS ARM64 Compilation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-kmp-${{ runner.os }}-${{ hashFiles('base/gradle/libs.versions.toml', 'base/**/*.gradle.kts') }}
+          restore-keys: gradle-kmp-${{ runner.os }}-
+
+      - name: Run KMP tests & cross-compile iOS ARM64
+        working-directory: base
+        run: |
+          chmod +x gradlew
+          ./gradlew :api:jvmTest :engine:jvmTest :host-ios:jvmTest \
+            :api:compileKotlinIosArm64 :engine:compileKotlinIosArm64 :host-ios:compileKotlinIosArm64 \
+            --no-daemon -Pkotlin.daemon.jvmargs=-Xmx4096m
+
+  build-ios-ipa:
+    name: Build iOS .ipa (macOS)
+    needs: verify-kmp-core
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build DanyFyCore.xcframework (KMP)
+        working-directory: base
+        run: |
+          chmod +x gradlew
+          ./gradlew :host-ios:assembleDanyFyCoreReleaseXCFramework --no-daemon -Pkotlin.daemon.jvmargs=-Xmx4096m
+          mkdir -p ../iosApp/Frameworks
+          rm -rf ../iosApp/Frameworks/DanyFyCore.xcframework
+          cp -R host-ios/build/XCFrameworks/release/DanyFyCore.xcframework ../iosApp/Frameworks/
+
+      - name: Configure Spotify Client ID
+        env:
+          SECRET_CLIENT_ID: ${{ secrets.SPOTIFY_IOS_CLIENT_ID }}
+          INPUT_CLIENT_ID: ${{ github.event.inputs.spotify_client_id }}
+        run: |
+          CLIENT_ID="${INPUT_CLIENT_ID:-$SECRET_CLIENT_ID}"
+          if [ -z "$CLIENT_ID" ]; then
+            if [ "${{ github.event_name }}" = "pull_request" ]; then
+              echo "::warning::SPOTIFY_IOS_CLIENT_ID secret not set on PR; building compile-check archive only."
+              CLIENT_ID="PR_COMPILE_CHECK_PLACEHOLDER"
+            else
+              echo "::error::Missing SPOTIFY_IOS_CLIENT_ID secret. Add it in GitHub Repo > Settings > Secrets and variables > Actions."
+              exit 1
+            fi
+          fi
+          printf 'SPOTIFY_CLIENT_ID = %s\n' "$CLIENT_ID" > iosApp/Config/Local.xcconfig
+
+      - name: Generate Xcode project & resolve SpotifyiOS SPM
+        working-directory: iosApp
+        run: |
+          xcodegen generate
+          xcodebuild -resolvePackageDependencies -project DanyFy.xcodeproj -scheme DanyFy
+
+      - name: Archive unsigned iOS app (arm64)
+        working-directory: iosApp
+        run: |
+          xcodebuild archive \
+            -project DanyFy.xcodeproj \
+            -scheme DanyFy \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/DanyFy.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package sideloadable .ipa
+        working-directory: iosApp
+        run: |
+          VERSION=$(sed -n 's/^versionCode=//p' ../base/app/version.properties)
+          mkdir -p build/ipa/Payload
+          cp -R build/DanyFy.xcarchive/Products/Applications/DanyFy.app build/ipa/Payload/
+          (cd build/ipa && zip -qr "../DanyFy-iOS-1.0.${VERSION}.ipa" Payload)
+          ls -lh "build/DanyFy-iOS-1.0.${VERSION}.ipa"
+
+      - name: Upload iOS .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DanyFy-iOS-ipa
+          path: iosApp/build/DanyFy-iOS-*.ipa
+          retention-days: 30

@@ -1,0 +1,4 @@
+// DanyFy iOS shared build config.
+// Local.xcconfig is gitignored and generated locally or by GitHub Actions from SPOTIFY_IOS_CLIENT_ID.
+SPOTIFY_CLIENT_ID =
+#include? "Local.xcconfig"

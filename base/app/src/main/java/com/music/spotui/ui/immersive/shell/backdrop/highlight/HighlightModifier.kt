@@ -1,0 +1,253 @@
+/*
+ * Vendored from Kyant0/backdrop v2.0.0 (io.github.kyant0:backdrop)
+ * https://github.com/Kyant0/backdrop — Copyright 2025 Kyant0, Apache License 2.0
+ *
+ * Vendored so the library ships as source with this app (binary AARs compiled
+ * against older Compose broke at runtime) and to add a backdrop resolution
+ * scale for cheaper effect rendering. KMP expect/actual declarations were
+ * merged into this single Android source set. Package renamed accordingly.
+ * DanyFy copy taken from BitChord's vendored tree (github.com/kushagrasinghx/BitChord,
+ * app/src/main/java/com/music/bitchord/ui/components/backdrop at edc1e6f), which adds
+ * backdropScale and exportedBackdrop to drawBackdrop. Package renamed again for DanyFy.
+ */
+package com.music.spotui.ui.immersive.shell.backdrop.highlight
+
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.PaintingStyle
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.node.requireGraphicsContext
+import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.util.fastCoerceAtMost
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import com.music.spotui.ui.immersive.shell.backdrop.RuntimeShaderCacheImpl
+import com.music.spotui.ui.immersive.shell.backdrop.internal.ShapeProvider
+import com.music.spotui.ui.immersive.shell.backdrop.internal.blur
+import com.music.spotui.ui.immersive.shell.backdrop.internal.clipOutline
+import com.music.spotui.ui.immersive.shell.backdrop.internal.setRuntimeShader
+import com.music.spotui.ui.immersive.shell.backdrop.isRuntimeShaderSupported
+import kotlin.math.ceil
+
+internal class HighlightElement(
+    val shapeProvider: ShapeProvider,
+    val highlight: () -> Highlight?
+) : ModifierNodeElement<HighlightNode>() {
+
+    override fun create(): HighlightNode {
+        return HighlightNode(shapeProvider, highlight)
+    }
+
+    override fun update(node: HighlightNode) {
+        val changed = node.shapeProvider != shapeProvider || node.highlight != highlight
+        node.shapeProvider = shapeProvider
+        node.highlight = highlight
+        if (changed) node.invalidateDraw()
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "highlight"
+        properties["shapeProvider"] = shapeProvider
+        properties["highlight"] = highlight
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is HighlightElement) return false
+
+        if (shapeProvider != other.shapeProvider) return false
+        if (highlight != other.highlight) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = shapeProvider.hashCode()
+        result = 31 * result + highlight.hashCode()
+        return result
+    }
+}
+
+internal class HighlightNode(
+    var shapeProvider: ShapeProvider,
+    var highlight: () -> Highlight?
+) : DrawModifierNode, Modifier.Node() {
+
+    override val shouldAutoInvalidate: Boolean = false
+
+    private var highlightLayer: GraphicsLayer? = null
+
+    private val paint =
+        Paint().apply {
+            style = PaintingStyle.Stroke
+        }
+    private var clipPath: Path? = null
+
+    private val runtimeShaderCache = RuntimeShaderCacheImpl()
+
+    private var prevStyle: HighlightStyle? = null
+
+    private var cachedSize: Size = Size.Unspecified
+    private var cachedDensity: Float = Float.NaN
+    private var cachedLayoutDirection: LayoutDirection? = null
+    private var cachedShape: Shape? = null
+    private var cachedWidth: Dp = Dp.Unspecified
+    private var cachedBlurRadius: Dp = Dp.Unspecified
+    private var cachedStyle: HighlightStyle? = null
+    private var settleJob: Job? = null
+    private var settleForced = false
+
+    override fun ContentDrawScope.draw() {
+        val highlight = highlight()
+        if (highlight == null || highlight.width.value <= 0f) {
+            return drawContent()
+        }
+
+        drawContent()
+
+        val highlightLayer = highlightLayer
+        if (highlightLayer != null) {
+            val size = size
+            val density: Density = this
+            val layoutDirection = layoutDirection
+            val innerShape = shapeProvider.innerShape
+            val shape = shapeProvider.shape
+
+            val paramChanged = cachedDensity != this.density ||
+                cachedLayoutDirection != layoutDirection ||
+                cachedShape != innerShape ||
+                cachedWidth != highlight.width ||
+                cachedBlurRadius != highlight.blurRadius ||
+                cachedStyle != highlight.style
+            val sizeChanged = cachedSize != size
+            val widthOnlyDelta = !paramChanged && sizeChanged &&
+                cachedSize != Size.Unspecified &&
+                cachedSize.width > 0f &&
+                cachedSize.height == size.height &&
+                abs(size.width - cachedSize.width) < 42f
+            val needsRecord = paramChanged || (sizeChanged && (!widthOnlyDelta || settleForced))
+
+            if (widthOnlyDelta && !settleForced) {
+                settleJob?.cancel()
+                settleJob = coroutineScope.launch {
+                    delay(72L)
+                    settleForced = true
+                    invalidateDraw()
+                }
+            } else if (needsRecord) {
+                settleJob?.cancel()
+                settleJob = null
+                settleForced = false
+            }
+
+            if (needsRecord) {
+                val safeSize =
+                    IntSize(
+                        ceil(size.width).toInt() + 2,
+                        ceil(size.height).toInt() + 2
+                    )
+
+                val outline = shape.createOutline(size, layoutDirection, density)
+                val clipPath =
+                    if (outline is Outline.Rounded) {
+                        clipPath ?: Path().also { clipPath = it }
+                    } else {
+                        null
+                    }
+
+                configurePaint(highlight)
+
+                highlightLayer.record(safeSize) {
+                    translate(1f, 1f) {
+                        val canvas = drawContext.canvas
+                        canvas.save()
+                        canvas.clipOutline(outline, clipPath)
+                        canvas.drawOutline(outline, paint)
+                        canvas.restore()
+                    }
+                }
+                cachedSize = size
+                cachedDensity = this.density
+                cachedLayoutDirection = layoutDirection
+                cachedShape = innerShape
+                cachedWidth = highlight.width
+                cachedBlurRadius = highlight.blurRadius
+                cachedStyle = highlight.style
+            }
+
+            highlightLayer.alpha = highlight.alpha
+            highlightLayer.blendMode = highlight.style.blendMode
+
+            val sx = if (cachedSize != Size.Unspecified && cachedSize.width > 0f && size.width != cachedSize.width) {
+                size.width / cachedSize.width
+            } else 1f
+            if (sx != 1f) {
+                scale(sx, 1f, pivot = androidx.compose.ui.geometry.Offset.Zero) {
+                    translate(-1f, -1f) { drawLayer(highlightLayer) }
+                }
+            } else {
+                translate(-1f, -1f) {
+                    drawLayer(highlightLayer)
+                }
+            }
+        }
+    }
+
+    override fun onAttach() {
+        val graphicsContext = requireGraphicsContext()
+        highlightLayer = graphicsContext.createGraphicsLayer()
+    }
+
+    override fun onDetach() {
+        settleJob?.cancel()
+        settleJob = null
+        settleForced = false
+        val graphicsContext = requireGraphicsContext()
+        highlightLayer?.let { layer ->
+            graphicsContext.releaseGraphicsLayer(layer)
+            highlightLayer = null
+        }
+        clipPath = null
+        paint.setRuntimeShader(null)
+        runtimeShaderCache.clear()
+        prevStyle = null
+        cachedSize = Size.Unspecified
+        cachedShape = null
+        cachedStyle = null
+    }
+
+    private fun DrawScope.configurePaint(highlight: Highlight) {
+        paint.color = highlight.style.color
+        paint.strokeWidth = ceil(highlight.width.toPx().fastCoerceAtMost(size.minDimension / 2f)) * 2f
+        paint.blur(highlight.blurRadius.toPx())
+        if (isRuntimeShaderSupported()) {
+            val shader =
+                with(highlight.style) {
+                    createShader(
+                        shape = shapeProvider.shape,
+                        runtimeShaderCache = runtimeShaderCache
+                    )
+                }
+            paint.setRuntimeShader(shader)
+        }
+    }
+}

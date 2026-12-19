@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_native_audio_title">Player nativ (experimental)</string>
+    <string name="settings_native_audio_detail">Melodiile contului sunt redate de playerul propriu al aplicației în locul paginii web ascunse. Funcția este în testare. Listele sortate se redau în ordinea lor, iar unele comenzi pot răspunde cu întârziere.</string>
+    <string name="welcome_rotate_sources">din sursele pe care le alegi.</string>
+    <string name="welcome_rotate_mix">amestecat ca un set de DJ.</string>
+    <string name="album_label">Etichetă: %1$s</string>
+    <string name="settings_local_files_shown">Află fișierele locale</string>
+    <string name="settings_local_files_shown_detail">Fișierele Locale se află în bibliotecă. Deschius: ascuns; niciun fișier nu este atins.</string>
+    <string name="pass_section">Alte dispozitive</string>
+    <string name="pass_send">Trimite la un alt dispozitiv</string>
+    <string name="pass_send_detail">Scană codul afișat de televizor, calculator sau alt telefon: obține setările, extensiile și log-in-ul.</string>
+    <string name="pass_receive">Primirea de la un alt dispozitiv</string>
+    <string name="pass_receive_detail">Arată-mi un cod pentru a scana telefonul tău.</string>
+    <string name="pass_receive_title">Scană codul cu telefonul tău</string>
+    <string name="pass_receive_hint">Poartați camera telefonului la ea sau pe telefon: Setări › Alte dispozitive › Trimiteți la un alt dispozitiv.</string>
+    <string name="pass_no_network">Fără rețea Wi-Fi: conectați acest dispozitiv la același Wi-Fi ca telefonul.</string>
+    <string name="pass_received">Am primit de la %1$s.</string>
+    <string name="pass_confirm_title">Trimite la %1$s?</string>
+    <string name="pass_confirm_text">Setările, extensiile și conectarea la Spotify sunt copiate pe acest dispozitiv, direct pe Wi-Fi și criptate. Trimiteți-le doar pe dispozitivele dvs.</string>
+    <string name="pass_send_action">Trimite</string>
+    <string name="pass_sent">A fost trimis la adresa %1$s</string>
+    <string name="pass_failed">Nu a fost trimis: %1$s</string>
+    <string name="pass_not_invite">Acest lucru nu este un cod al acestei aplicații.</string>
+    <string name="pass_scan_unavailable">Nu există scanner de cod pe acest telefon (servicii Google Play).</string>
+    <string name="pass_sign_in_with_device">Înregistrați-vă cu telefonul.</string>
+    <string name="pass_link_warning">Trimite doar dacă tocmai ai scanat codul pe ecranul dispozitivului tău.</string>
+    <string name="pass_need_sign_in">Înregistrați-vă mai întâi pe acest telefon, apoi scanați codul din nou.</string>
+    <string name="settings_genius_title">Genius</string>
+    <string name="settings_genius_detail">Ce înseamnă cântecele și comentariile din replicile lor, și versurile lui Genius când nici o altă sursă nu le are.</string>
+    <string name="welcome_start">Să începem.</string>
+    <string name="setup_account_spotify_next">Apoi te înregistrezi pe pagina propriu-zisă a Spotify.</string>
+</resources>

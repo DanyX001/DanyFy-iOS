@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="immersive_genius_none">Genius nu are informații despre această melodie.</string>
+    <string name="immersive_genius_error">Genius nu poate fi accesat momentan.</string>
+    <string name="immersive_genius_read">Citește pe Genius</string>
+    <string name="immersive_genius_note_open">Explicația acestui vers pe Genius</string>
+    <string name="immersive_genius_source">Explicație de pe Genius</string>
+    <plurals name="immersive_genius_upvotes">
+        <item quantity="one">%1$d vot pozitiv</item>
+        <item quantity="few">%1$d voturi pozitive</item>
+        <item quantity="other">%1$d de voturi pozitive</item>
+    </plurals>
+</resources>
